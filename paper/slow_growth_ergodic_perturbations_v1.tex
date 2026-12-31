@@ -1,0 +1,486 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Loyd and Mondal's (2025) Perturbation Theorem Fails},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Slow-Growth Perturbations in Ergodic Theory]{Loyd and Mondal's (2025) Perturbation Theorem Fails}
+\author{Dave Goel}
+\subjclass[2020]{Primary 37A30; Secondary 37A05, 28D05}
+\keywords{ergodic averages, strong sweeping out, slowly growing sequences, moving averages, pointwise ergodic convergence, matrix rounding}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25839676}{December 31, 2026, 16:30 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/FBHRK.LNHZD}{mathpreprints.org/FBHRK.LNHZD}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We give counterexamples to the general perturbation assertions of Loyd and Mondal (2025) in Theorem 1.5 and Corollary 1.7 on ergodic averages along sequences of slow growth. For any prescribed error allowance tending to infinity with the original height and any prescribed growth bound tending to infinity with the index, there exist a nondecreasing subpolynomial integer sequence with strong sweeping out on every aperiodic probability automorphism of a standard space and a perturbation whose averages converge almost surely for every integrable function on every probability-preserving system, with a weak type $(1,1)$ maximal operator. The original sequence, the perturbed sequence, and the running maximum of the error all have successive differences of modulus at most one; the running maximum of the error stays within the prescribed allowance, its ratio to the original height tends to zero, and both sequences eventually stay below the prescribed growth bound. On any probability automorphism, bounded integer errors preserve strong sweeping out on a common conull set for each event in a residual family. We give an exact criterion for long plateaus and prove that slow variation of an unbounded positive nondecreasing sequence suffices for strong sweeping out on every aperiodic probability automorphism of a standard space under relative errors tending to zero in natural density.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/FBHRK.LNHZD}{mathpreprints.org/FBHRK.LNHZD} and \href{https://github.com/david44hello/paper_slow_growth_ergodic_perturbations/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-31, 16:30 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25839676}{doi:10.5281/zenodo.25839676} (latest \href{https://doi.org/10.5281/zenodo.25839675}{25839675}) \textperiodcentered{} \href{https://github.com/david44hello/paper_slow_growth_ergodic_perturbations/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_slow_growth_ergodic_perturbations/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+
+By strong sweeping out in the assertions of Loyd and Mondal \cite[Definition~2.3]{LM} we mean the existence, in each nonatomic ergodic system, of arbitrarily small events whose indicator averages oscillate between zero and one almost surely. A single nonatomic ergodic automorphism, for instance the binary adding machine, therefore suffices to test a counterexample with convergence for all indicators.
+
+For a nondecreasing positive integer sequence $b_n$ tending to infinity, Loyd and Mondal \cite[Theorem~1.5]{LM} assert strong sweeping out of the ordinary ergodic averages along positive integers $a_n$ provided
+\[
+  b_n=o(n^\delta)\ \text{ for every }\delta>0,\qquad
+  p_n:=\max_{j\le n}|a_j-b_j|=o(b_n).
+\]
+Their Corollary~1.7 assumes increasing subpolynomial comparison functions $b(n),p(n)$ with $p(n)=o(b(n))$ and allows $|a_n-b(n)|>p(n)$ on a set of natural density zero. We use the numbering shared by both the journal article and its preprint \cite{LM}. Our counterexamples refute these general perturbation assertions by pinpointing a logical gap at \cite[(34)]{LM}. They do not challenge the conclusions of \cite{LM} for the particular arithmetic sequences discussed there, nor do they dispute \cite[Proposition~6.1]{LM}, which establishes geometric concentration for general nonatomic ergodic (not necessarily invertible) transformations; only the passage from subpolynomial growth to ratio stability at \cite[(34)]{LM} fails.
+
+Our main results are summarized as follows.
+\begin{itemize}
+\item Theorem~\ref{thm:choices} gives a single interval-average test for arbitrary nonempty finite intervals of positive integers of sublinear range, showing that one deterministic choice tracks the smoothed interval averages on every probability-preserving system and, on every probability automorphism, characterizes both universal strong sweeping out and (when $|I_n|\to\infty$) the existence of a choice giving almost sure convergence for all bounded measurable functions.
+\item Theorem~\ref{thm:plateaus} gives an exact geometric packing criterion ($K=\infty$ versus $K<\infty$) for whether every perturbation in a prescribed band sweeps strongly on long plateaus, yielding immediate counterexamples to \cite[Theorem~1.5 and Corollary~1.7]{LM}; Section~\ref{sec:unitsteps} refines the counterexample so that $a_n$, $b_n$, and the running maximum error $p_n$ all have successive differences of modulus at most one.
+\item Theorem~\ref{thm:boundary} separates bounded integer errors (which preserve strong sweeping out on every probability automorphism, simultaneously on a single conull set per event in a residual family) from error allowances tending to infinity (for which counterexamples with successive differences of modulus at most one exist, eventually below any prescribed growth bound tending to infinity, with $b_n$ strongly sweeping on every aperiodic standard probability automorphism and $a_n$ giving almost sure convergence for every integrable function with a weak type $(1,1)$ maximal inequality on every probability-preserving system).
+\item Theorem~\ref{thm:slowrepair} supplies a valid replacement hypothesis: slow variation ($b_{2n}/b_n\to 1$) of an unbounded positive nondecreasing sequence suffices for strong sweeping out on every aperiodic probability automorphism of a standard space under relative errors tending to zero in natural density, covering comparison functions such as $(\log(n+1))^\alpha$ with $\alpha>0$.
+\end{itemize}
+
+The underlying interval geometry is visible in the moving averages of Bellow, Jones, and Rosenblatt \cite[Theorems~1 and 4 and the remark after Corollary~3]{BJR}; in particular they already identify convergent intervals starting at $2^{2^s}$ of length $2^{2^{s-1}}$, and their Theorem~2 and Corollary~2 treat symmetric windows and pointwise convergence. Their sweeping formulation assumes ergodicity, and the remark on \cite[pp.~51--52]{BJR} notes that the sweeping events form an entire dense $G_\delta$ collection. Here finite random marks transferred via Rokhlin towers prove the strong sweeping results on every aperiodic probability automorphism of a standard space, with geometric concentration credited to \cite[Proposition~6.1]{LM}. For the deterministic choice matching interval averages we use a self-contained support-preserving integral-flow rounding argument, related to the controlled matrix rounding of Doerr, Friedrich, Klein, and Osbild \cite[Theorems~1 and 3]{DFKO} and the cumulative discrepancy bounds of Angel, Holroyd, Martin, and Propp \cite[Theorem~2 and its historical note on Tijdeman]{AHMP}.
+
+\subsection*{Idea of the proof}
+A sequence can spend almost all of a long prefix on a plateau at height $H_s=2^{2^s}$ while being allowed perturbations of size $m_s=H_{s-1}=o(H_s)$. Although $m_s/H_s\to 0$, the interval $J_s=[H_s-m_s,H_s+m_s]\cap\mathbb{Z}$ has length comparable to the previous height, matching the convergent moving-average windows of \cite{BJR}. Because the plateaus sit at widely separated heights with $N_{s+1}/N_s\to\infty$, in the jump construction the ratio $b_{R^{j-1}}/b_{R^j}$ tends to $0$ along the first powers of any fixed integer $R>1$ reaching $N_s$, breaking the step at \cite[(34)]{LM}; in the unit-step construction (Section~\ref{sec:unitsteps}), $N_s$ is a power of $2$ and the same obstruction persists already for $R=2$ via $b_{N_s}/b_{2N_s}=(H_{s-1}+1)/H_s\to 0$.
+
+To turn this geometry into a general criterion, Theorem~\ref{thm:choices} first replaces a band of nonempty finite intervals $I_n$ of sublinear range $U_N=o(N)$ by a single deterministic choice $a_n^*\in I_n$: an integral network flow keeps the cumulative count of each time $t$ within $1$ of its expected fractional weight across all prefixes $N$, so $|A_N^{a^*}f-B_N f|\le \frac{1}{N}\sum_{t\le U_N}|f\circ T^t|\to 0$ almost surely by Birkhoff's theorem, while on any probability automorphism an uncentered maximal bound $B_N g\le A_N^a Mg$ and a Baire category argument equate universal sweeping of choices with sweeping of $B_N$. On long plateaus with $m_s\to\infty$ and $H_s=o(N_s)$ (Theorem~\ref{thm:plateaus}), the supremum $K=\sup_{L\ge 1} K(L)$ over $L\ge 1$ of the maximum number of centers of radius $\le L$ with pairwise separation strictly greater than $8L$ creates a sharp dichotomy: if $K<\infty$, greedy disjoint covering yields the Bellow--Jones--Rosenblatt weak type $(1,1)$ maximal inequality and almost sure convergence on $L^1$ for $B_N$ and hence for $a^*$ on every probability-preserving system; if $K=\infty$, independent random marks on a large cyclic group transferred to Rokhlin towers force strong sweeping for every perturbation on every aperiodic probability automorphism of a standard space. Sweeping back and forth across $J_s$ by a periodic unit-step word (Section~\ref{sec:unitsteps}) achieves the same convergence with $|a_{n+1}-a_n|\le 1$ and $b_{n+1}-b_n, p_{n+1}-p_n\in\{0,1\}$, and spacing $H_s$ and $N_s$ rapidly enough fits inside any prescribed error allowance $E(b_n)$ tending to infinity and eventually below any prescribed growth bound $W(n)$ tending to infinity (Theorem~\ref{thm:boundary}). Conversely, on any probability automorphism, bounded integer errors preserve sweeping simultaneously via finite translates and Baire category, and for any positive nondecreasing $b_n\to\infty$ slow variation $b_{2n}/b_n\to 1$ restores concentration around separated heights under $a_n/b_n\to 1$ in natural density on every aperiodic standard probability automorphism (Theorem~\ref{thm:slowrepair}).
+
+\section{A single test for all choices of times}
+
+Throughout the paper, $\mathbb{N}=\{1,2,\dots\}$. A \emph{probability-preserving system} $(X,\mathcal{B},\mu,T)$ consists of a probability space $(X,\mathcal{B},\mu)$ and a measurable map $T\colon X\to X$ with $\mu(T^{-1}E)=\mu(E)$ for all $E\in\mathcal{B}$; it is on a \emph{standard space} if $(X,\mathcal{B},\mu)$ is a standard probability space (isomorphic modulo null sets to an interval with Lebesgue measure together with at most countably many atoms). We write $\mathcal{I}(T)=\{E\in\mathcal{B}: T^{-1}E=E\}$ for the $\sigma$-algebra of $T$-invariant measurable sets and $\mathbb{E}(f\mid\mathcal{I}(T))$ for the \emph{invariant projection} of $f\in L^1(\mu)$. A \emph{probability automorphism} is an invertible probability-preserving map $T$ with measurable inverse; it is \emph{aperiodic} if $\mu(\{x\in X: T^k x=x\})=0$ for every integer $k\ge 1$. The \emph{measure algebra} of $(X,\mathcal{B},\mu)$ carries the complete metric $d(A,B)=\mu(A\triangle B)$, and a \emph{residual} family of events is a countable intersection of dense open subsets of the measure algebra. A subset $S\subset\mathbb{N}$ has \emph{natural density zero} if $|S\cap\{1,\dots,N\}|/N\to 0$ as $N\to\infty$, and a real sequence converges \emph{in natural density} if it converges off a set of natural density zero.
+
+Let $I_n$ ($n\in\mathbb{N}$) be nonempty finite intervals of positive integers with $U_N=\max_{n\le N}\max I_n=o(N)$. There is no ordering condition. For a probability-preserving map $T$ and a sequence $a=(a_n)_{n\ge 1}$ of positive integers (or of arbitrary integers when $T$ is a probability automorphism), write
+\[
+ A_N^a f(x)=\frac1N\sum_{n\le N}f(T^{a_n}x),\qquad
+ B_N f(x)=\frac1N\sum_{n\le N}\frac1{|I_n|}\sum_{t\in I_n}f(T^t x).
+\]
+The \emph{maximal operator} associated with $(A_N^a)_{N\ge 1}$ is $M^a f(x)=\sup_{N\ge 1}|A_N^a f(x)|$; it is of \emph{weak type $(1,1)$} if there is a constant $C<\infty$ such that $\mu(\{M^a f>\lambda\})\le (C/\lambda)\|f\|_1$ for every $f\in L^1(\mu)$ and every $\lambda>0$. A \emph{choice} is a sequence of integers $a_n\in I_n$. On a given system, a family of positive averaging operators (or a sequence $a_n$ via its averages $A_N^a$) \emph{sweeps strongly} (or \emph{has strong sweeping out}) if there are events of arbitrarily small measure whose indicator averages have upper limit one and lower limit zero almost everywhere (we refer to these two almost-sure limit values as \emph{both extremes}).
+
+\begin{theorem}\label{thm:choices}
+There is one choice $a^*$ depending only on the intervals such that
+$A_N^{a^*}f-B_N f\to 0$ almost surely for every integrable function $f$ on
+every probability-preserving system, with a conull set for each function.
+For each fixed probability automorphism $T$ the following hold.
+\begin{enumerate}
+\item Every choice sweeps strongly if and only if $B_N$ sweeps strongly.
+The forward implication needs only $a^*$. The reverse still holds
+when the integer sequence $a_n$ can leave its interval $I_n$ on a set of natural density zero.
+If $B_N$ sweeps strongly there is a residual set of events for
+which both extremes hold on one conull set simultaneously for every
+such choice.
+\item If $|I_n|\to\infty$, a choice with almost sure convergence for
+every bounded measurable function exists if and only if $B_N$ has that property.
+In that case $a^*$ works and the limit for $B_N$ and $a^*$ on each bounded measurable $f$ is
+$\mathbb{E}(f\mid\mathcal{I}(T))$.
+\end{enumerate}
+For any bounded sequence of numbers in place of the orbit values and every $N\ge 1$,
+the two averages for $a^*$ and the intervals differ by at most
+$U_N/N$ times the supremum norm. This discrepancy bound applies simultaneously to all bounded
+products of commuting orbits. It makes no claim of convergence
+for such products without convergence of the interval averages.
+\end{theorem}
+
+\begin{proof}
+\emph{Support-preserving integral-flow rounding.}
+For each $t\in\mathbb{N}$ put $c_t(N)=\sum_{n\le N}\mathbf{1}_{I_n}(t)/|I_n|$.
+Choose $a^*$ so that the number of occurrences of $t$ through
+every $N$ lies between $\lfloor c_t(N)\rfloor$ and $\lceil c_t(N)\rceil$.
+The cumulative bounds are classical in matrix rounding; compare the initial row and column constraints of \cite[Theorems~1 and 3]{DFKO} (which already preserve zero-support, with an unbiased assertion for finite binary precision) and the cumulative discrepancy bounds of \cite[Theorem~2 and its historical note on Tijdeman]{AHMP}. For self-contained completeness we include a direct integral-flow proof ensuring support and exactness at integral partial sums.
+
+Up to a finite horizon $H$, supply one unit at each time vertex $n$,
+and send it on edges of capacity one to vertices $(n,t)$ with
+$t\in I_n$. For every $1\le t\le U_H$, the vertices $(n,t)$ form
+a forward chain ending in a common sink of demand $H$. On its edge
+out of $(n,t)$ impose the stated integer lower and upper bounds
+at $N=n$. Splitting uniformly is feasible. In any feasible flow
+with a noninteger edge, each vertex incident to such edges has at
+least two, by integral balances. On an undirected cycle of them
+add a small circulation with signs according to orientation until
+an edge reaches an integer, keeping all edges between their current
+floor and ceiling. Iteration gives an integral flow. Pass to an
+infinite choice by a diagonal subsequence since every $I_n$ is finite.
+The resulting discrepancy bound gives
+\[
+      |A_N^{a^*}f(x)-B_N f(x)|\le
+                    \frac1N\sum_{t\le U_N}|f(T^t x)| .
+\]
+This vanishes almost surely by Birkhoff's ergodic theorem, including the trivial case
+of bounded $U_N$. It also gives the stated uniform bound.
+
+\emph{Strong sweeping out.}
+For a nonnegative function $g$ let $Mg$ be the uncentered interval
+maximal function on its orbit, over all integer intervals containing
+zero. In this part $T$ is invertible with measurable inverse.
+For each choice $a$,
+\begin{equation}\label{eq:smoothtest}
+                       B_Ng\le A_N^a Mg .
+\end{equation}
+In particular if $g=\mathbf{1}_E$, set $F=\{Mg>1/2\}$.
+The one-dimensional weak maximal inequality gives
+$\mu(F)\le C\mu(E)$. If $B_Ng$ has upper limit one, so does
+$A_N^a\mathbf{1}_F$ by \eqref{eq:smoothtest} and $Mg\le 1$.
+To guarantee both extremes, impose for each $j\ge 2$ the open condition
+on events $D$ in the measure algebra
+\[
+ \int\sup_{N\ge j}\frac1N\sum_{n\le N}\min_{t\in I_n}
+                    \mathbf{1}_D(T^t x)\,d\mu>1-1/j.
+\]
+It is open by finite maxima, finite minima, and $L^1$ continuity.
+It is dense by adjoining arbitrarily small sets $F$ as above.
+Indeed, if the average over $I_n$ of $\mathbf{1}_E$ exceeds $1/2$,
+every site in that interval hits $F$. A prefix average tending
+to one along a subsequence forces the proportion of such
+intervals to tend to one on the same subsequence. Apply Baire category also
+to the complements. This gives a residual set of events with both
+extremes on one conull set simultaneously for all choices, by bounded convergence in $j$. Changing
+a density-zero set of times preserves the extremes for indicators.
+The converse follows from $a^*$.
+
+\emph{Pointwise convergence for bounded functions.}
+For the second assertion suppose $A_N^a$ converges almost surely on
+all bounded measurable functions. For bounded $f$ write $f_*=\mathbb{E}(f\mid\mathcal{I}(T))$ for its invariant
+projection and $g_m=m^{-1}\sum_{i=0}^{m-1} f\circ T^i-f_*$.
+Then $f-f_*-g_m$ is a bounded coboundary, and $B_N$ on this
+coboundary tends to zero by telescoping and $|I_n|\to\infty$.
+The $\limsup$ of $|B_N f-f_*|$ is therefore at most the almost sure
+limit of $A_N^a M|g_m|$. By bounded convergence the integral of that
+limit is $\int M|g_m|\,d\mu\le C\|g_m\|_2\to 0$ by the $L^2$
+ergodic maximal and mean ergodic theorems. The opposite implication again
+uses $a^*$.
+\end{proof}
+
+\section{When a small perturbation can restore convergence}
+
+Let $1=N_1<N_2<\cdots$ be integers with $N_{s+1}/N_s\to\infty$.
+On $N_s\le n<N_{s+1}$ let $b_n=H_s$ and set the permitted radius $r_n=m_s$, with
+positive integer $H_s$ and nonnegative integer $m_s$.
+Assume $H_s>m_s$, $m_s\to\infty$, and $H_s=o(N_s)$.
+A \emph{perturbation} is a sequence of positive integers $a_n$ satisfying $|a_n-b_n|\le r_n$.
+For an integer $L\ge 1$ let $K(L)$ be the largest number
+of centers $H_s$ with $m_s\le L$ whose pairwise distances
+are greater than $8L$. Put $K=\sup_L K(L)$.
+
+\begin{theorem}\label{thm:plateaus}
+If $K=\infty$, every perturbation has strong sweeping out
+on every aperiodic probability automorphism of a standard
+space, even allowing a density-zero set of integer exceptions.
+If $K<\infty$, one perturbation gives almost sure convergence
+to the invariant projection $\mathbb{E}(f\mid\mathcal{I}(T))$ for each integrable function $f$
+on every probability-preserving system, and its maximal operator is
+of weak type $(1,1)$.
+\end{theorem}
+
+\begin{proof}
+First suppose $K=\infty$. Any required number of separated
+centers can be taken in any tail since deleting finitely many
+costs at most their number. Fix a large integer $h$, choose $L\ge 1$ with $K(L)$ large enough, and take $h^2$
+centers with $m_s\le L$ and pairwise separation greater than $8L$ in a tail where
+the average to $N_{s+1}-1$ has at least a fraction $1-1/h$
+of all its times inside $[H_s-L,H_s+L]$ for each selected $s$.
+This uses $N_{s+1}/N_s\to\infty$ and the exceptional density.
+Using the geometric concentration mechanism of \cite[Proposition~6.1]{LM}, amplified here via independent random marks and Rokhlin towers, take a cyclic group of order large enough to preserve these
+distances. Mark each residue independently with probability
+$1/(hL)$, and take the event formed by the radius-$2L$
+neighborhood of the marks. Its expected relative size is
+at most $5/h$. For any start the radius-$L$ neighborhoods
+of its translates by the chosen centers are disjoint, so with
+probability at least $1-\exp(-2h)$ some neighborhood has a mark.
+Then one of the selected averages of the indicator is at least
+$1-1/h$. Thus some event has the sum of its relative size
+and the missed proportion at most $5/h+\exp(-2h)$.
+Transfer these finite tests
+to the given aperiodic standard system: use a Rokhlin tower
+of height a sufficiently large multiple of the cyclic order
+covering measure $1-o(1)$, repeat the event on its levels,
+and discard as starts as many top levels as the largest
+sampled time in the finite test. The errors can be made arbitrarily small.
+Use the Baire category argument of Theorem~\ref{thm:choices} with just the
+given sequence of perturbed times (singletons in the open conditions);
+that argument uses only the large finite maxima in every tail.
+
+For $K<\infty$ take the symmetric intervals
+$J_s=[H_s-m_s,H_s+m_s]\cap\mathbb{Z}$. They satisfy
+\[
+ \left|\bigcup_{t:\,m_t\le m_s}(J_s-J_t)\right|
+                                       \le C(1+K)|J_s|.
+\]
+Indeed, at $L=\max(1,m_s)$ all eligible centers lie within
+$8L$ of a maximal separated list, and the differences add
+radius at most $2L$. This is the moving-interval linear-growth covering
+condition of \cite[Theorems~1 and 2, Corollary~2]{BJR} in elementary form. For a finite
+list of bad starting integers choose a witnessing translate
+of one of the intervals for each. Select disjoint witnesses
+greedily in decreasing length, dropping those meeting an
+already chosen one. The starting integers dropped or selected
+at a chosen translate lie in the corresponding translated
+difference union. Thus their total number is bounded by
+$C(1+K)$ times the sum of selected lengths, at most
+$C(1+K)$ times the $\ell^1$ norm of the nonnegative test
+divided by the threshold. Apply this on orbit segments,
+averaging over starting indices and then letting segment
+length tend to infinity with a fixed finite menu, to obtain
+the weak maximal inequality on any system. Increase the menu.
+The means over $J_s$ converge almost surely to the invariant
+projection by telescoping bounded coboundaries and density.
+Indeed in $L^2$ the orthogonal complement of the coboundaries
+is the fixed space, also for a non-invertible isometry since a vector fixed
+by its adjoint is fixed by the isometry. Approximate in $L^1$
+and use the weak bound and contractivity of the projection.
+
+Use now $I_n=J_s$ at every index $n$ in block $s$. The resulting
+smoothed prefix averages converge by Ces\`aro averaging, and
+their maximal function is bounded by the preceding one.
+Here $U_N=o(N)$ since $H_s=o(N_s)$. The rounded perturbation
+of Theorem~\ref{thm:choices} therefore works in $L^1$.
+Its maximal error is bounded by $\sup_N(U_N/N)$ times the ordinary
+forward ergodic maximal function, giving the final assertion.
+\end{proof}
+
+\paragraph{Subpolynomial growth alone.}
+Theorem~\ref{thm:plateaus} yields a counterexample to Theorem~1.5 and Corollary~1.7
+as stated in \cite{LM}. Let $H_s=2^{2^s}$ for $s\ge 0$,
+$m_s=H_{s-1}$ for $s\ge 1$, and $N_s=H_s^s$ for $s\ge 2$,
+with $N_1=1$. Here $r_n=m_s$ on $[N_s,N_{s+1})$ is the permitted radius, which bounds the actual running maximum error $p_n=\max_{j\le n}|a_j-b_j|$. The resulting $b_n,r_n$ are nondecreasing,
+unbounded, and $o(n^\delta)$ for every $\delta>0$, with
+$r_n=o(b_n)$, hence $p_n=o(b_n)$. Yet for $m_s\le L<m_{s+1}$ all eligible centers
+other than the last are at most $L$, so $K\le 2$. Take the
+convergent choice of Theorem~\ref{thm:plateaus}. For the
+corollary one can even use the strictly increasing real
+comparison functions $b_n+1-1/n$ and $r_n+1-1/n$.
+As usual, ``monotonically increasing'' for an integer sequence
+in \cite[Theorem~1.5]{LM} must allow ties, since strict increase is
+incompatible with subpolynomial growth.
+
+For any integer $R>1$, the ratio $b_{R^{j-1}}/b_{R^j}$
+tends to zero along the first powers reaching successive
+large $N_s$. The implication at \cite[(34)]{LM} would
+require convergence to one. The argument there rules out
+an eventual uniform bound for the reciprocal relative
+increments, which does not rule out a bounded subsequence.
+This issue concerns the general growth hypothesis. It does
+not contradict sweeping for sequences concentrated at
+regularly varying centers of index zero.
+
+\subsection{A counterexample with unit steps}\label{sec:unitsteps}
+
+The failure of the general growth assertion in
+\cite[Theorem~1.5 and Corollary~1.7]{LM} persists under
+additional restrictions. One may arrange
+\[
+  b_{n+1}-b_n,\ p_{n+1}-p_n\in\{0,1\},\qquad
+  |a_{n+1}-a_n|\le 1,\qquad
+  p_n=\max_{j\le n}|a_j-b_j|.
+\]
+In particular, the comparison sequence visits every sufficiently
+large integer and $b_{n+1}/b_n\to 1$. Still the averages
+along $a_n$ converge almost surely to the invariant projection
+for each integrable function on every probability-preserving
+system, with a weak type $(1,1)$ maximal inequality.
+
+Use the same $H_s=2^{2^s}$ for $s\ge 0$, $m_s=H_{s-1}$
+for $s\ge 1$, $N_1=1$, and $N_s=H_s^s$ for $s\ge 2$.
+In block $[N_s,N_{s+1})$ first set $a_n=b_n$ successively
+equal to $H_{s-1}+1,\ldots,H_s$. Then keep $b_n=H_s$.
+For $a_n$ use as many complete copies as fit of the word
+given by the following offsets from $H_s$:
+\[
+      (1,\ldots,m_s),\quad
+      (m_s,m_s-1,\ldots,-m_s),\quad
+      (-m_s,-m_s+1,\ldots,0).
+\]
+Use zero offset for all leftover positions. Each block has
+room for at least one copy since $N_{s+1}=H_s^{2s+2}$
+and the word has length $4m_s+2$. The word starts at
+offset one, ends at zero, and visits each offset twice.
+Thus $a_n$ is positive and all the step restrictions hold.
+The running maximum stays at $m_{s-1}$ during the initial
+climb for $s\ge 2$, then reaches $m_s$ by successive unit
+increases. Hence $p_n/b_n\to 0$ by $m_s/H_s\to 0$.
+All three sequences are subpolynomial since $a_n,b_n,p_n\le
+2H_s$ on the block starting at $N_s=H_s^s$ for $s\ge 2$.
+The strict real comparisons $b_n+1-1/n$ and $p_n+2-1/n$
+again work for the corollary. Since $N_s$ is a power of
+two and $b_{N_s}/b_{2N_s}=(H_{s-1}+1)/H_s$ for $s\ge 2$,
+the obstruction to \cite[(34)]{LM} persists already for
+$R=2$.
+
+For clarity compare with the averages $B_N$ which use
+the interval $J_s=[H_s-m_s,H_s+m_s]\cap\mathbb{Z}$
+throughout block $s$, including its initial climb.
+These converge and have weak type $(1,1)$ maximal operator
+by the finite packing argument of Theorem~\ref{thm:plateaus}.
+Write $G_s$ for the average of $|f|$ over $J_s$ on the orbit,
+and $P_s=4m_s+2$. Complete words make no discrepancy.
+The absolute discrepancy of the unnormalized sums on
+any prefix of block $s$ is at most
+\[
+  E_s=\sum_{t=H_{s-1}+1}^{H_s}|f|\circ T^t
+          +(H_s-H_{s-1})G_s
+          +2P_s G_s+P_s(|f|\circ T^{H_s}+G_s).
+\]
+Here the last two terms allow one incomplete word and
+the final leftover positions. In particular
+$\|E_s\|_1\le C H_s\|f\|_1$. Since
+$\sum_s H_s/N_s<\infty$, the maximal discrepancy of the
+normalized averages is bounded by the integrable function
+$\sum_s E_s/N_s$ of norm $O(\|f\|_1)$. Moreover
+$|A_N^a f-B_N f|\to 0$ almost surely.
+Indeed, the contribution of each fixed initial segment
+of blocks vanishes after division by $N$, and the
+remaining contribution is bounded by the corresponding
+tail of that summable series. This proves both claims (and strong sweeping out of $b_n$ on every aperiodic probability automorphism of a standard space follows by the argument at the end of the proof of Theorem~\ref{thm:boundary}).
+
+\section{The boundary for preserving strong sweeping out}
+
+\begin{theorem}\label{thm:boundary}
+On any probability automorphism, a bounded perturbation by integers of
+a strongly sweeping sequence of positive integers still sweeps
+strongly. There is a residual family of events in the measure algebra
+such that for each event both extremes hold on one conull set for
+all bounded perturbations at once, even with arbitrary density-zero
+exceptions.
+
+Conversely, let $E,W\colon\mathbb{N}\to[0,\infty)$ be any functions
+tending to infinity. There exist sequences of positive integers $a_n,b_n$
+such that $b_n$ is nondecreasing and tends to infinity,
+$b_n=o(n^\delta)$ for every $\delta>0$, and
+\[
+ \begin{gathered}
+        p_n=\max_{j\le n}|a_j-b_j|\le E(b_n),\qquad
+        p_n=o(b_n),\qquad p_n\longrightarrow\infty,\\
+        |a_{n+1}-a_n|\le 1,\qquad
+        b_{n+1}-b_n,\ p_{n+1}-p_n\in\{0,1\},\\
+        \max(a_n,b_n)\le W(n)\quad\text{eventually}.
+ \end{gathered}
+\]
+The sequence $b_n$ sweeps strongly on every aperiodic probability
+automorphism of a standard space. Along $a_n$ the averages
+converge almost surely to the invariant projection $\mathbb{E}(f\mid\mathcal{I}(T))$ for each
+integrable function $f$ on every probability-preserving system,
+and the maximal operator is of weak type $(1,1)$.
+\end{theorem}
+
+\begin{proof}
+Fix an integer bound $M\ge 1$. Enlarge each small event witnessing
+sweeping by all its translates through $-M,\ldots,M$. The measure
+increases by a factor of at most $2M+1$. At each hit of the original
+event by $T^{b_n}x$ every $T^{b_n+t}x$, $|t|\le M$, belongs to the
+enlargement. In the open conditions of Theorem~\ref{thm:choices}
+replace the individual indicator at time $n$ by
+$\min_{|t|\le M}\mathbf{1}_D(T^{b_n+t}x)$. Finite minima are continuous
+in $L^1$ as functions of the event. The enlargement gives density.
+Intersect over all $M,j$ and also impose the conditions on complements.
+The upper limits for those minima and for the corresponding minima
+of complementary indicators are one on the same conull set by
+countability. This proves the simultaneous assertion, since
+exceptional indices of natural density zero have vanishing contribution.
+
+For the converse, replace each allowance by its nondecreasing
+minorant given by the infimum on the tail from each argument.
+These still tend to infinity. Use the unit-step construction of Section~\ref{sec:unitsteps}
+with $H_0=2$.
+Successively choose integer $H_s\ge H_{s-1}^2$ so large that
+$E(H_s)\ge H_{s-1}$. Keep $m_s=H_{s-1}$.
+Take $N_1=1$, then choose $N_s$ for $s\ge 2$ so large that
+\[
+ N_s\ge\max\{H_s^s,\,2^s N_{s-1},\,N_{s-1}+10H_{s-1}\},
+                 \qquad W(N_s)\ge 2H_s.
+\]
+This provides space for the climb and a full word in each block.
+On a climb the previous running maximum is allowed by monotonicity
+of $E$, starting with maximum zero. On the plateau the choice of
+$H_s$ suffices. All other size assertions follow from the endpoint
+bounds. The packing number is still at most two and the series
+$\sum_s H_s/N_s$ still converges. The entire comparison with interval
+averages therefore applies.
+
+At the ends $N_{s+1}-1$ the proportion of indices with $b_n=H_s$
+tends to one, since both $N_s/N_{s+1}$ and $H_s/N_{s+1}$ tend to zero.
+Take arbitrarily many such late centers separated by more than eight.
+The random mark argument of Theorem~\ref{thm:plateaus} with $L=1$
+shows strong sweeping out along $b_n$ itself.
+\end{proof}
+
+Thus growth of $E$ to infinity is necessary as well as sufficient
+for this construction problem in the stated unit-step class.
+Indeed, if $\liminf_{t\to\infty} E(t)<\infty$, the nondecreasing
+sequence $b_n$ with steps at most one visits every sufficiently
+large integer. The bound $p_n\le E(b_n)$ then bounds $p_n$ on a
+subsequence, hence everywhere by monotonicity.
+
+\section{A sufficient condition stable under perturbations}
+
+\begin{theorem}\label{thm:slowrepair}
+Suppose $b_n$ is a positive nondecreasing sequence tending to infinity
+with $b_{2n}/b_n\to 1$. Let $a_n$ be positive integers such that
+$a_n/b_n\to 1$ in natural density. Then $a_n$ sweeps strongly
+on every aperiodic probability automorphism of a standard space.
+\end{theorem}
+
+\begin{proof}
+For each fixed $0<\epsilon<1$, $b_{\lceil\epsilon N\rceil}/b_N\to 1$
+by iterating the ratio condition a fixed number of times. Thus,
+for each $\delta>0$, the proportion of $n\le N$ with
+$|a_n-b_N|>\delta b_N$ tends to zero, first ignoring $n<\epsilon N$
+and then letting $\epsilon$ decrease. Moreover $b_{n+1}/b_n\to 1$.
+
+Fix a large integer $h$, put $J=h^2$, and choose a large real $V$.
+Use the first indices $N_i$ reaching $(1+i/J)V$, $1\le i\le J$.
+For fixed $J$ the overshoots are $o(V)$ as $V\to\infty$.
+Taking $L=\lfloor V/(20J)\rfloor$, the rounded centers
+$\lfloor b_{N_i}\rfloor$ are separated by more than $8L$ for large $V$.
+Each average to $N_i$ has at least a fraction $1-1/h$ of
+its times within $L$ of the corresponding rounded center,
+by the concentration just proved with $\delta=1/(100J)$.
+Use the random marks, transference, and Baire category argument of
+Theorem~\ref{thm:plateaus}.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{AHMP} O. Angel, A. E. Holroyd, J. B. Martin and J. Propp,
+\emph{Discrete low-discrepancy sequences}, arXiv:0910.1077v3.
+\bibitem{BJR} A. Bellow, R. Jones and J. Rosenblatt,
+\emph{Convergence for moving averages}, Ergodic Theory Dynam. Systems \textbf{10} (1990), 43--62.
+\bibitem{DFKO} B. Doerr, T. Friedrich, C. Klein and R. Osbild,
+\emph{Unbiased matrix rounding}, arXiv:cs/0604068v2.
+\bibitem{LM} K. Loyd and S. Mondal,
+\emph{Ergodic averages along sequences of slow growth},
+J. London Math. Soc. \textbf{111} (2025), e70124, arXiv:2410.09769v1; \href{https://doi.org/10.1112/jlms.70124}{doi:10.1112/jlms.70124}
+\end{thebibliography}
+
+\end{document}
